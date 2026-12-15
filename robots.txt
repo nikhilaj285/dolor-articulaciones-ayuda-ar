@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# TODO: agregar Sitemap: https://TU-DOMINIO/sitemap.xml cuando exista la URL final.
