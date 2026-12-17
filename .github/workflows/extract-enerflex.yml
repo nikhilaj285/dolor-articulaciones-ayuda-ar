@@ -1,0 +1,49 @@
+name: Extract Enerflex v2 upload
+on:
+  push:
+    paths:
+      - 'github-joints.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded zip over repo root and commit
+        run: |
+          set -euxo pipefail
+          ls -la
+          unzip -l github-joints.zip
+          rm -rf /tmp/enerflex-extract
+          mkdir -p /tmp/enerflex-extract
+          unzip -o github-joints.zip -d /tmp/enerflex-extract
+          find /tmp/enerflex-extract -type f | sort
+          INDEX=$(find /tmp/enerflex-extract -name index.html -not -path '*/__MACOSX/*' | awk '{print gsub(/\//,"/"), $0}' | sort -n | head -n 1 | cut -d' ' -f2-)
+          test -n "$INDEX"
+          SRC=$(dirname "$INDEX")
+          echo "Extract source: $SRC"
+          cp -a "$SRC"/. ./
+          rm -rf __MACOSX
+          find . -path ./.git -prune -o -name .DS_Store -type f -print -delete
+          rm -f github-joints.zip
+          rm -f .github/workflows/extract-enerflex.yml
+          ls -la
+          ls -la assets || true
+          grep -i -m 3 enerflex index.html || true
+          grep -m 3 '35.990' index.html || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Update site to Enerflex v2'
+          git push
+      - name: Request GitHub Pages build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 10
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
