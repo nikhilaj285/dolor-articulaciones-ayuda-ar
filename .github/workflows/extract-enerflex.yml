@@ -27,7 +27,7 @@ jobs:
           echo "Extract source: $SRC"
           cp -a "$SRC"/. ./
           rm -rf __MACOSX
-          find . -path ./.git -prune -o -name .DS_Store -type f -print -delete
+          rm -f .DS_Store assets/.DS_Store
           rm -f github-joints.zip
           rm -f .github/workflows/extract-enerflex.yml
           ls -la
